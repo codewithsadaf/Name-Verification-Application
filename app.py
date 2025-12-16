@@ -29,6 +29,18 @@ TRANSLITERATIONS = {
     "jonathan": {"jonathon"},
 }
 
+# Unsafe pairs that should never match (gendered or semantically different)
+UNSAFE_PAIRS = {
+    frozenset({"michael", "michelle"}),
+    frozenset({"maria", "mario"}),
+    frozenset({"william", "liam"}),
+    frozenset({"samantha", "samuel"}),
+    frozenset({"john", "james"}),
+    frozenset({"christopher", "christian"}),
+    frozenset({"ivan", "ilya"}),
+    frozenset({"belinda", "emanuel"}),
+}
+
 # -----------------------
 # Storage
 # -----------------------
@@ -112,6 +124,10 @@ def component_match(a: str, b: str, is_first_name: bool) -> float:
     # Exact
     if a == b:
         return 1.0
+
+    # Block unsafe pairs (gendered/semantically different names)
+    if frozenset({a, b}) in UNSAFE_PAIRS:
+        return 0.0
 
     # Nickname
     if resolve(a) == resolve(b):
